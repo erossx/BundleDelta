@@ -23,11 +23,3 @@ jobs:
           baseline: ${{ runner.temp }}/action-demo/baseline/VoiceNote.app
           candidate: ${{ runner.temp }}/action-demo/candidate/VoiceNote.app
           fail-on-change: 'false'
-      - name: Prepare artifacts for the action
-        run: scripts/make-demo.sh "$RUNNER_TEMP/demo"
-      - name: Compare with the public action
-        uses: ./
-        with:
-          baseline: ${{ runner.temp }}/demo/baseline/VoiceNote.app
-          candidate: ${{ runner.temp }}/demo/candidate/VoiceNote.app
-          fail-on-change: 'false'
