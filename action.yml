@@ -1,0 +1,21 @@
+name: BundleDelta
+description: Compare the signing and permissions of two built macOS apps.
+inputs:
+  baseline:
+    description: Path to the previous app bundle.
+    required: true
+  candidate:
+    description: Path to the new app bundle.
+    required: true
+  fail-on-change:
+    description: Fail the step when there are changes (true or false).
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        BASELINE_APP: ${{ inputs.baseline }}
+        CANDIDATE_APP: ${{ inputs.candidate }}
+        FAIL_ON_CHANGE: ${{ inputs.fail-on-change }}
+      run: '"$GITHUB_ACTION_PATH/script/compare-in-actions.sh"'

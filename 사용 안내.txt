@@ -1,0 +1,51 @@
+BundleDelta 사용 안내
+
+어떤 도구인가
+이전 정상 배포본과 새로 만든 macOS 앱을 비교해 마이크 등의 서명 권한, 서명자와 Team ID, 강화된 런타임, 앱 안의 보조 실행 파일, 개인 정보 접근 안내 문구가 달라진 부분을 보여 줍니다. Swift로 만든 명령행 도구입니다.
+
+언제 쓰면 좋은가
+음성 앱을 업데이트하거나 Xcode, Electron, Tauri 빌드 설정을 바꾼 뒤에 사용하세요. 직접 배포했던 정상 .app과 이번에 실제 배포할 서명된 .app을 비교하면, 마이크 안내 문구가 남아 있어도 오디오 입력 권한이 삭제된 경우를 찾을 수 있습니다.
+
+준비 및 설치 위치
+macOS 13 이상과 Swift 5.9 이상이 필요합니다. 터미널에서 swift --version으로 확인할 수 있습니다. 개발 도구가 필요하면 xcode-select --install로 설치합니다.
+Finder에서 이 파일이 있는 폴더를 터미널로 열고 아래 명령을 실행하세요. 빌드된 실행 파일은 프로젝트 안의 .build 아래에 생기며 정확한 위치는 swift build -c release --show-bin-path로 확인합니다.
+
+데모
+  ./script/build_and_run.sh
+
+임시 경로에 예제 앱 두 개를 만들고, 임시 서명한 뒤 비교합니다. 예제에서는 본 앱의 마이크 권한 삭제와 Transcriber 보조 프로그램의 서명 식별자 변경, 두 건이 나옵니다. 검사 대상 앱은 실행되지 않습니다.
+
+내 앱 비교
+  swift build -c release
+  tool="$(swift build -c release --show-bin-path)/bundledelta"
+  "$tool" "/이전 배포/내 앱.app" "/새 빌드/내 앱.app"
+
+첫 번째 경로는 정상 동작을 확인한 이전 앱이고, 두 번째는 검사할 새 앱입니다. DMG나 ZIP에 담겨 있다면 .app을 먼저 꺼내세요. 터미널에 경로를 입력할 때 Finder에서 앱을 끌어다 놓아도 됩니다.
+
+결과 읽기
+  . (main app)         본 앱
+  Contents/...         앱에 포함된 보조 프로그램이나 프레임워크의 경로
+  + / - / ~            추가 / 삭제 / 값 변경
+  entitlement.         서명에 들어 있는 권한
+  signature.           서명 상태·인증서·강화된 런타임 등
+  privacy.             접근 목적 안내 문구. localized 다음에는 언어가 표시됨
+
+주요 옵션
+  --json                자동화에서 읽을 결과를 출력
+  --fail-on-change      차이가 있으면 종료 코드 1 반환
+  --version             버전 확인
+  --help                전체 사용법 확인
+
+기본 종료 코드 0은 비교가 끝났다는 뜻입니다. 검사 오류나 잘못된 경로는 코드 2입니다. 두 앱에 같은 권한이 빠져 있으면 차이가 나오지 않습니다. 실제 개인정보 접근 승인은 사용자 설정과 앱 동작에 따라 달라집니다.
+
+GitHub Actions
+README.md의 예제에서 baseline과 candidate를 빌드 결과의 경로로 지정하세요. macOS 러너와 압축을 푼 .app 두 개가 필요합니다. fail-on-change를 false로 설정하면 배포를 중단하지 않고 로그에 변경 사항만 남깁니다.
+
+업데이트
+공개 저장소를 복제한 경우 해당 폴더에서 git pull --ff-only 후 swift build -c release로 새 실행 파일을 빌드합니다. 특정 릴리스를 계속 쓰려면 그 버전의 태그를 사용합니다.
+
+검증
+  tests/integration.sh "$(swift build -c release --show-bin-path)/bundledelta"
+
+재배포 조건
+MIT 라이선스입니다. 전체 조건은 같은 폴더의 LICENSE에 있습니다.

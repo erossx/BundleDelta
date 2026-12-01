@@ -1,0 +1,33 @@
+name: macOS integration
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and exercise signed fixtures
+        run: |
+          swift build -c release
+          tests/integration.sh "$(swift build -c release --show-bin-path)/bundledelta"
+      - name: Create a release pair for the action
+        run: scripts/make-demo.sh "$RUNNER_TEMP/action-demo"
+      - name: Exercise the reusable action
+        uses: ./
+        with:
+          baseline: ${{ runner.temp }}/action-demo/baseline/VoiceNote.app
+          candidate: ${{ runner.temp }}/action-demo/candidate/VoiceNote.app
+          fail-on-change: 'false'
+      - name: Prepare artifacts for the action
+        run: scripts/make-demo.sh "$RUNNER_TEMP/demo"
+      - name: Compare with the public action
+        uses: ./
+        with:
+          baseline: ${{ runner.temp }}/demo/baseline/VoiceNote.app
+          candidate: ${{ runner.temp }}/demo/candidate/VoiceNote.app
+          fail-on-change: 'false'
